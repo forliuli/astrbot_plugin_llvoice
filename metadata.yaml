@@ -7,6 +7,9 @@ version: v0.1.0
 author: forliuli
 repo: https://github.com/forliuli/astrbot_plugin_llvoice
 astrbot_version: ">=4.9.0,<5"
+support_platforms:
+  - aiocqhttp
+  - qq_official
 category: 语音
 tags:
   - 语音
