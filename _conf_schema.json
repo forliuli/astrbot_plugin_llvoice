@@ -1,0 +1,104 @@
+{
+  "enabled": {
+    "description": "启用语音输出",
+    "type": "bool",
+    "hint": "总闸。关掉后指令也不出声，引擎不启动。",
+    "default": false
+  },
+  "preload": {
+    "description": "启动时预热引擎",
+    "type": "bool",
+    "hint": "开机就把模型加载好（约 30 秒），第一句话不用等。关掉则第一次说话时才加载。",
+    "default": true
+  },
+  "auto_reply_speak": {
+    "description": "回复自动念出来",
+    "type": "bool",
+    "hint": "自动回复的内容也合成一条语音条",
+    "default": false
+  },
+  "engine_python": {
+    "description": "引擎用的 python",
+    "type": "string",
+    "hint": "必须是装好 cosyvoice 和 llama_cpp 的虚拟环境里的 python.exe，跟 AstrBot 自己的 python 不通用。留空则在 work_root 下自动找 venv_cosy / venv。",
+    "default": ""
+  },
+  "work_root": {
+    "description": "引擎工作目录",
+    "type": "string",
+    "hint": "留空即插件目录下的 data/voice_work。模型、引擎代码、gguf 都放这里。",
+    "default": ""
+  },
+  "model_dir": {
+    "description": "CosyVoice2 模型目录",
+    "type": "string",
+    "hint": "相对工作目录，一般不改。",
+    "default": "models/CosyVoice2-0.5B"
+  },
+  "gguf_path": {
+    "description": "LLM 权重（gguf）",
+    "type": "string",
+    "hint": "相对工作目录。q8 够用，换更大的会慢。",
+    "default": "gguf/cosyvoice_q8.gguf"
+  },
+  "ref_audio": {
+    "description": "参考音",
+    "type": "string",
+    "hint": "相对工作目录；工作目录里没有就到插件目录下找。默认这条随插件附带。换它等于换嗓子。",
+    "default": "assets/refs/R07.wav"
+  },
+  "ref_text": {
+    "description": "参考音对应的话",
+    "type": "string",
+    "hint": "必须是参考音里真实说的那句话，写错音色会飘。",
+    "default": "前方的行驶速度好慢呀."
+  },
+  "speed": {
+    "description": "语速",
+    "type": "float",
+    "hint": "1.0 原速。1.1 略快，1.3 明显赶。",
+    "default": 1.1
+  },
+  "maxlen": {
+    "description": "单句最长字数",
+    "type": "int",
+    "hint": "按行切，行内超过这个长度才按标点拆。0 表示不拆。",
+    "default": 30
+  },
+  "gap": {
+    "description": "句间静音（秒）",
+    "type": "float",
+    "hint": "拼成一整条时两句之间留的空。边发边放时用不上。",
+    "default": 0.12
+  },
+  "threads": {
+    "description": "合成线程数",
+    "type": "int",
+    "hint": "这个机器的核数之内。调大了反而抢。",
+    "default": 8
+  },
+  "volume": {
+    "description": "音量",
+    "type": "float",
+    "hint": "只影响引擎自己播放（测试用），发出去的语音条是原始音量。",
+    "default": 1.0
+  },
+  "play_local": {
+    "description": "同时从本机音响放出来",
+    "type": "bool",
+    "hint": "测试用。开：每合成完一句就从这台机器的音箱放一遍；语音条照发，不受影响。",
+    "default": false
+  },
+  "live": {
+    "description": "边算边发",
+    "type": "bool",
+    "hint": "开：每句合成完立刻发一条语音。关：全部合完拼成一整条再发。",
+    "default": true
+  },
+  "enabled_sessions": {
+    "description": "只在这些会话自动念",
+    "type": "list",
+    "hint": "填 unified_msg_origin，留空表示不限制。",
+    "default": []
+  }
+}
