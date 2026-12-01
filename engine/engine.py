@@ -84,18 +84,51 @@ _play_on = False
 PLAY_BACKLOG = 3
 
 
+def _plog(msg):
+    t = time.time()
+    stamp = time.strftime("%H:%M:%S", time.localtime(t)) + (".%03d" % int((t - int(t)) * 1000))
+    print("[play] %s | %.3f | %s" % (stamp, t, msg), flush=True)
+
+
 def _play_loop():
-    """一次只放一句。合成比播放快的时候，宁可丢旧句也不叠着放。"""
+    """一次只放一句。合成比播放快的时候，宁可丢旧句也不叠着放。
+
+    直接在本线程 winsound 播，不起子进程——起 python 子进程偶发卡顿几十秒
+    （2026-12-02 01:11 卡了 106s，01:58 那次卡 29s），合成与播放都不慢，卡在 CreateProcess。
+    """
+    import wave as _wave
+    import io as _io
+    try:
+        import winsound as _ws
+    except Exception:
+        _ws = None
     while True:
         item = _play_q.get()
         if item is None:
             return
         path, vol = item
+        t0 = time.time()
+        _plog("GET qsize=%d %s" % (_play_q.qsize(), os.path.basename(path)))
         try:
-            subprocess.run([sys.executable, PLAY_ONE, path, "%.2f" % vol],
-                           creationflags=0x08000000, timeout=600,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if _ws is None:
+                raise RuntimeError("winsound 不可用")
+            w = _wave.open(path, "rb")
+            params = w.getparams()
+            data = w.readframes(w.getnframes())
+            w.close()
+            if params.sampwidth == 2 and abs(float(vol) - 1.0) > 1e-6:
+                import numpy as _np
+                a = _np.frombuffer(data, dtype="<i2").astype(_np.float32) * float(vol)
+                data = _np.clip(a, -32768, 32767).astype("<i2").tobytes()
+            buf = _io.BytesIO()
+            o = _wave.open(buf, "wb")
+            o.setparams(params)
+            o.writeframes(data)
+            o.close()
+            _ws.PlaySound(buf.getvalue(), _ws.SND_MEMORY)
+            _plog("DONE cost=%.2f %s" % (time.time() - t0, os.path.basename(path)))
         except Exception as exc:
+            _plog("FAIL cost=%.2f %s" % (time.time() - t0, exc))
             emit(event="warn", msg="音响没响：%s" % exc)
 
 
@@ -109,12 +142,15 @@ def _start_play_loop():
 
 def play_enqueue(path, vol):
     _start_play_loop()
+    dropped = 0
     while _play_q.qsize() >= PLAY_BACKLOG:
         try:
             _play_q.get_nowait()
+            dropped += 1
         except queue.Empty:
             break
     _play_q.put((path, float(vol or 1.0)))
+    _plog("PUT qsize=%d drop=%d %s" % (_play_q.qsize(), dropped, os.path.basename(path)))
 
 
 SOS, TASK, SPB = 151936, 151937, 151938
