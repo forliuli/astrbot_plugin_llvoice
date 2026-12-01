@@ -1,9 +1,14 @@
 name: astrbot_plugin_llvoice
 display_name: 本地语音条 (LLVoice)
 short_desc: 本地 CosyVoice2 常驻引擎，把要说的话合成语音条。
-desc: 常驻子进程加载 CosyVoice2（gguf LLM + flow/hift 仍 torch），一行文字进、一条语音出。按行切句、边算边发，音量/速度/句间静音可调。模型只加载一次，参考音特征只提一次。
+desc: 本地 CosyVoice2 常驻引擎，一行文字进、一条语音出。按行切句、边算边发，音量/速度/句间静音可调。模型只加载一次，参考音特征只提一次。可自由切换发语音条消息或走本机音响输出，参考音频需自备。插件内容下载约 3.1GB，需要一些时间。
 help: /说话 今天想吃点什么  —— 也可以关掉自动念，只在指令里出声。
 version: v0.1.0
-author: llvoice
-repo: ""
+author: forliuli
+repo: https://github.com/forliuli/astrbot_plugin_llvoice
 astrbot_version: ">=4.9.0,<5"
+category: 语音
+tags:
+  - 语音
+  - TTS
+  - 本地
