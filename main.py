@@ -234,7 +234,7 @@ class Engine:
     "astrbot_plugin_llvoice",
     "llvoice",
     "本地 CosyVoice2 语音条：常驻引擎、按句出",
-    "0.1.0",
+    "0.1.2",
 )
 class LlvoicePlugin(Star):
     def __init__(self, context: Context, config=None):
