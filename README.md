@@ -58,7 +58,7 @@ python -m venv <工作目录>/venv_cosy
 <工作目录>/venv_cosy/Scripts/python.exe -m pip install "setuptools<81" wheel -i https://pypi.tuna.tsinghua.edu.cn/simple
 <工作目录>/venv_cosy/Scripts/python.exe -m pip install --no-build-isolation openai-whisper==20231117 -i https://pypi.tuna.tsinghua.edu.cn/simple
 <工作目录>/venv_cosy/Scripts/python.exe -m pip install <插件目录>/wheels/llama_cpp_python-0.3.38-py3-none-win_amd64.whl
-<工作目录>/venv_cosy/Scripts/python.exe -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+<工作目录>/venv_cosy/Scripts/python.exe -m pip install -r requirements-engine.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 <工作目录>/venv_cosy/Scripts/python.exe -m pip install -e <工作目录>/_dl/cosyvoice-main -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
@@ -67,10 +67,10 @@ python 建议 3.10~3.12，3.12 上跑通过。
 这几行的顺序不能乱，踩过的坑：
 
 - `torch` 单独一行先装。清华 pypi 上的 Windows 版 torch 本身就是 CPU 版，不带 CUDA，不用另找源。要换源就用阿里的 torch 镜像：`pip install torch==2.3.1 -f https://mirrors.aliyun.com/pytorch-wheels/cpu/ -i https://pypi.tuna.tsinghua.edu.cn/simple`。别装 2.6 那类新版，会和 CUDA 包纠缠，本机无独显，白等。
-- `pyworld` 别让它自己挑，0.3.4 只有源码包，3.12 上编不过，`requirements.txt` 里钉的是 0.3.5（有 cp312 wheel）。
+- `pyworld` 别让它自己挑，0.3.4 只有源码包，3.12 上编不过，`requirements-engine.txt` 里钉的是 0.3.5（有 cp312 wheel）。
 - `openai-whisper` 20231117 是源码包，隔离构建里报 `No module named 'pkg_resources'`，所以要先把 `setuptools<81` 和 `wheel` 揣上，再带 `--no-build-isolation` 单独装它。
 - `llama-cpp-python` 在 Windows 上自己编要 MSVC，官方预编译源（`abetlen.github.io`）国内基本连不上，所以 win_amd64 的 wheel 随插件带了，就在 `wheels/` 下，按上面那行用文件路径装。装完能 import 就行，包里的 dll 已经齐了。
-- `flow_matching` 那条链路要 `lightning`，漏了会在 import 阶段倒，`requirements.txt` 里有。
+- `flow_matching` 那条链路要 `lightning`，漏了会在 import 阶段倒，`requirements-engine.txt` 里有。
 - 结束时长按 Ctrl+C，stderr 可能蹦一条 llama_cpp `__del__` 的 `'NoneType' object is not callable`，是销毁噪声，不影响合成。
 - 整套环境落下来约 2.6 GB。torch 省不掉：flow 和 hift 是 torch 的，gguf 只替掉语言模型那一段。
 
