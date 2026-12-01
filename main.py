@@ -24,12 +24,33 @@ from astrbot.core.message.message_event_result import MessageChain
 from astrbot.core.star.filter.command import GreedyStr
 
 PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__))
+PLUGIN_NAME = os.path.basename(PLUGIN_DIR)
 ENGINE_SCRIPT = os.path.join(PLUGIN_DIR, "engine", "engine.py")
-DATA_DIR = os.path.join(PLUGIN_DIR, "data")
+
+
+def _plugin_data_dir():
+    """持久化数据一律落在框架给的 data/plugin_data/<插件名> 下，插件目录和临时目录都不写。"""
+    d = None
+    try:
+        from astrbot.api.star import StarTools
+
+        d = StarTools.get_data_dir(PLUGIN_NAME)
+    except Exception:
+        d = None
+    if not d:
+        d = os.path.join(PLUGIN_DIR, "..", "..", "plugin_data", PLUGIN_NAME)
+    d = os.path.normpath(str(d))
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    return d
+
+
+DATA_DIR = _plugin_data_dir()
 STATE_PATH = os.path.join(DATA_DIR, "sessions.json")
 ENGINE_LOG = os.path.join(DATA_DIR, "engine.log")
-CONFIG_PATH = os.path.normpath(os.path.join(PLUGIN_DIR, "..", "..", "config",
-                                             "astrbot_plugin_llvoice_config.json"))
+CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
 
 NO_WINDOW = 0x08000000
 
@@ -234,9 +255,9 @@ class LlvoicePlugin(Star):
 
         base = str(_d(self.config, "work_root", "") or "").strip()
         if not base:
-            base = os.path.join(PLUGIN_DIR, "data", "voice_work")
+            base = os.path.join(DATA_DIR, "voice_work")
         elif not os.path.isabs(base):
-            base = os.path.join(PLUGIN_DIR, base)
+            base = os.path.join(DATA_DIR, base)
         base = os.path.normpath(base)
         py = _find_python(str(_d(self.config, "engine_python", "") or "").strip(), base)
         env = os.environ.copy()

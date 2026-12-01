@@ -19,7 +19,8 @@ import sys
 import time
 
 PLUGIN_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = os.environ.get("LLVOICE_BASE") or os.path.join(PLUGIN_DIR, "data", "voice_work")
+_DATA_ROOT = os.path.normpath(os.path.join(PLUGIN_DIR, "..", "..", "plugin_data", os.path.basename(PLUGIN_DIR)))
+BASE = os.environ.get("LLVOICE_BASE") or os.path.join(_DATA_ROOT, "voice_work")
 ROOT = os.path.join(BASE, "_dl", "cosyvoice-main")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "third_party", "Matcha-TTS"))

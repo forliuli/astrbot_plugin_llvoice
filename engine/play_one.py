@@ -5,8 +5,15 @@ except ImportError:
     sys.exit(0)
 p = sys.argv[1]
 vol = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
-import tempfile, os
-LOG = os.path.join(tempfile.gettempdir(), "llvoice_play.log")
+import os
+_BASE = os.environ.get("LLVOICE_BASE") or os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "plugin_data",
+    "astrbot_plugin_llvoice", "voice_work"))
+try:
+    os.makedirs(_BASE, exist_ok=True)
+except Exception:
+    pass
+LOG = os.path.join(_BASE, "play.log")
 def log(s):
     with open(LOG, "a", encoding="utf-8") as f:
         f.write("%.3f %s\n" % (time.time(), s))
