@@ -1,9 +1,9 @@
 name: astrbot_plugin_llvoice
 display_name: llvoice（本地语音，基于CV tts）
 short_desc: 本地 CosyVoice2 常驻引擎，把要说的话合成语音条。
-desc: 一键本地部署CosyVoice2 q8 量化版（gguf）接入AstrBot。可切换语音条消息、音响输出，参考音频需自备。CPU运行不吃显卡，插件内容下载约3.1GB，要些时间。
+desc: 一键本地部署CosyVoice2 q8 量化版（gguf）接入AstrBot。可切换语音条消息、音响输出，自带参考音。CPU运行不吃显卡，插件内容下载约3.1GB，要些时间。
 help: /说话 今天想吃点什么  —— 也可以关掉自动念，只在指令里出声。
-version: v0.1.1
+version: v0.1.2
 author: forliuli
 repo: https://github.com/forliuli/astrbot_plugin_llvoice
 astrbot_version: ">=4.9.0,<5"
