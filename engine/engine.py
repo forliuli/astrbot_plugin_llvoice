@@ -13,9 +13,11 @@ stdin 一行 JSON 进，stdout 一行 JSON 出（其余输出全丢 stderr）。
 """
 import json
 import os
+import queue
 import re
 import subprocess
 import sys
+import threading
 import time
 
 PLUGIN_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,10 +33,14 @@ PROTO = sys.stdout
 sys.stdout = sys.stderr
 
 
+_emit_lock = threading.Lock()
+
+
 def emit(**kw):
     try:
-        PROTO.write(json.dumps(kw, ensure_ascii=False) + "\n")
-        PROTO.flush()
+        with _emit_lock:
+            PROTO.write(json.dumps(kw, ensure_ascii=False) + "\n")
+            PROTO.flush()
     except Exception:
         pass
 
@@ -71,6 +77,45 @@ SPEED_D = env_num("LLVOICE_SPEED", 1.1)
 GAP = env_num("LLVOICE_GAP", 0.12)
 MAXLEN_D = env_num("LLVOICE_MAXLEN", 30, int)
 PLAY_D = os.environ.get("LLVOICE_PLAY", "0").strip() in ("1", "true", "True", "on")
+
+PLAY_ONE = os.path.join(PLUGIN_DIR, "engine", "play_one.py")
+_play_q = queue.Queue()
+_play_on = False
+PLAY_BACKLOG = 3
+
+
+def _play_loop():
+    """一次只放一句。合成比播放快的时候，宁可丢旧句也不叠着放。"""
+    while True:
+        item = _play_q.get()
+        if item is None:
+            return
+        path, vol = item
+        try:
+            subprocess.run([sys.executable, PLAY_ONE, path, "%.2f" % vol],
+                           creationflags=0x08000000, timeout=600,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception as exc:
+            emit(event="warn", msg="音响没响：%s" % exc)
+
+
+def _start_play_loop():
+    global _play_on
+    if _play_on:
+        return
+    _play_on = True
+    threading.Thread(target=_play_loop, daemon=True, name="play").start()
+
+
+def play_enqueue(path, vol):
+    _start_play_loop()
+    while _play_q.qsize() >= PLAY_BACKLOG:
+        try:
+            _play_q.get_nowait()
+        except queue.Empty:
+            break
+    _play_q.put((path, float(vol or 1.0)))
+
 
 SOS, TASK, SPB = 151936, 151937, 151938
 NSP = 6561
@@ -314,12 +359,7 @@ class Voice:
             pp = os.path.join(outdir, "%s_%02d.wav" % (stem, n))
             sf.write(pp, y, self.sr)
             if play:
-                try:
-                    subprocess.Popen([sys.executable, os.path.join(PLUGIN_DIR, "engine", "play_one.py"), pp,
-                                      "%.2f" % float(volume or 1.0)],
-                                     creationflags=0x08000000)
-                except Exception as exc:
-                    emit(event="warn", id=rid, msg="音响没响：%s" % exc)
+                play_enqueue(pp, volume)
             talk.append(y)
             if n < len(pieces):
                 talk.append(np.zeros(int(self.sr * GAP), dtype=np.float32))
